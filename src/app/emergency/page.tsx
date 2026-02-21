@@ -177,7 +177,7 @@ function EmergencyContent() {
           mediaRecorderRef.current = mr;
           const chunks: Blob[] = [];
           mr.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-          const voiceDone = new Promise<void>((resolve, reject) => {
+          const voiceDone = new Promise<void>((resolve, _reject) => {
             mr.onstop = async () => {
               try {
                 const blob = new Blob(chunks, { type: "audio/webm" });

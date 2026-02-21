@@ -99,10 +99,10 @@ export function LiveLocationMap({ lat, lng, sentLocation, onLocationUpdate, live
         markerRef.current = null;
         sentMarkerRef.current = null;
       };
-    } catch (err) {
+    } catch {
       setMapInitError(true);
     }
-  }, [scriptLoaded, lat, lng, sentLocation?.lat, sentLocation?.lng]);
+  }, [scriptLoaded, lat, lng, sentLocation]);
 
   // Update marker position when lat/lng change (e.g. from watchPosition)
   useEffect(() => {
