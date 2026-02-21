@@ -1,0 +1,74 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Nav } from "@/components/Nav";
+import { MapPin, Calendar } from "lucide-react";
+
+type Alert = {
+  id: string;
+  lat: number | null;
+  lng: number | null;
+  address: string | null;
+  triggeredAt: string;
+  resolvedAt: string | null;
+};
+
+export default function AlertsPage() {
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/alerts");
+        if (res.ok) setAlerts(await res.json());
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  return (
+    <div className="min-h-screen pb-20">
+      <header className="pt-safe pt-6 px-4 pb-4 border-b border-slate-800">
+        <h1 className="text-xl font-semibold text-slate-100">Alert history</h1>
+        <p className="text-sm text-slate-400 mt-0.5">Past emergency alerts</p>
+      </header>
+
+      <main className="px-4 max-w-md mx-auto">
+        {loading ? (
+          <p className="text-slate-500 text-sm mt-6">Loading…</p>
+        ) : alerts.length === 0 ? (
+          <p className="text-slate-500 text-sm mt-6">No alerts yet.</p>
+        ) : (
+          <ul className="mt-6 space-y-3">
+            {alerts.map((a) => (
+              <li
+                key={a.id}
+                className="p-4 rounded-xl bg-slate-800/60 border border-slate-700/50 flex gap-3"
+              >
+                <div className="w-10 h-10 rounded-full bg-safe-coral/20 flex items-center justify-center shrink-0">
+                  <MapPin className="w-5 h-5 text-safe-coral" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 text-slate-400 text-sm">
+                    <Calendar className="w-4 h-4" />
+                    {new Date(a.triggeredAt).toLocaleString()}
+                  </div>
+                  {a.lat != null && a.lng != null && (
+                    <p className="text-slate-300 text-sm mt-1">
+                      {a.lat.toFixed(5)}, {a.lng.toFixed(5)}
+                    </p>
+                  )}
+                  {a.address && <p className="text-slate-400 text-sm truncate">{a.address}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
+
+      <Nav />
+    </div>
+  );
+}
