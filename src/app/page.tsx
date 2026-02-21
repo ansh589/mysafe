@@ -22,9 +22,10 @@ export default function Home() {
 
       <main className="px-4 max-w-md mx-auto">
         <section className="mt-8 flex flex-col items-center">
-          <p className="text-slate-400 text-sm mb-4">In danger? Tap to alert trusted contacts</p>
+          <h2 className="text-slate-200 font-medium text-center mb-1">Send alert & your location</h2>
+          <p className="text-slate-400 text-sm mb-4 text-center">In danger? Tap the red button below to send your live location to trusted contacts.</p>
           <PanicButton />
-          <p className="mt-4 text-xs text-slate-500">Location will be shared when available</p>
+          <p className="mt-3 text-xs text-slate-500 text-center max-w-[260px]">This button sends an alert with your current GPS location. Allow location when the browser asks.</p>
         </section>
 
         <section className="mt-10 grid grid-cols-1 gap-3">

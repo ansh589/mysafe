@@ -52,15 +52,29 @@ export default function AlertsPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 text-slate-400 text-sm">
-                    <Calendar className="w-4 h-4" />
+                    <Calendar className="w-4 h-4 shrink-0" />
                     {new Date(a.triggeredAt).toLocaleString()}
                   </div>
-                  {a.lat != null && a.lng != null && (
-                    <p className="text-slate-300 text-sm mt-1">
-                      {a.lat.toFixed(5)}, {a.lng.toFixed(5)}
-                    </p>
-                  )}
-                  {a.address && <p className="text-slate-400 text-sm truncate">{a.address}</p>}
+                  <div className="mt-2 text-slate-300 text-sm">
+                    {a.lat != null && a.lng != null ? (
+                      <>
+                        <span className="font-medium text-slate-200">Location: </span>
+                        {a.lat.toFixed(5)}, {a.lng.toFixed(5)}
+                        {" · "}
+                        <a
+                          href={`https://www.google.com/maps?q=${a.lat},${a.lng}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-safe-teal-light hover:underline"
+                        >
+                          View on map
+                        </a>
+                      </>
+                    ) : (
+                      <span className="text-slate-500">Location not available (allow location when sending alert)</span>
+                    )}
+                  </div>
+                  {a.address && <p className="text-slate-400 text-sm mt-1 truncate">{a.address}</p>}
                 </div>
               </li>
             ))}

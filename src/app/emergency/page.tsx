@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
-import { Mic, Video, MapPin, Moon, X } from "lucide-react";
+import { Mic, Video, MapPin, Moon, X, CheckCircle, ExternalLink } from "lucide-react";
 
 function EmergencyContent() {
   const searchParams = useSearchParams();
@@ -12,8 +12,23 @@ function EmergencyContent() {
   const [stealth, setStealth] = useState(false);
   const [recording, setRecording] = useState<"idle" | "audio" | "video">("idle");
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [sentLocation, setSentLocation] = useState<{ lat: number; lng: number } | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+
+  // Fetch the location that was sent with the alert (most recent alert)
+  useEffect(() => {
+    if (!active) return;
+    fetch("/api/alerts")
+      .then((res) => res.json())
+      .then((alerts: { lat: number | null; lng: number | null }[]) => {
+        const latest = alerts?.[0];
+        if (latest && latest.lat != null && latest.lng != null) {
+          setSentLocation({ lat: latest.lat, lng: latest.lng });
+        }
+      })
+      .catch(() => {});
+  }, [active]);
 
   const stopRecording = useCallback(() => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
@@ -27,15 +42,25 @@ function EmergencyContent() {
     setRecording("idle");
   }, []);
 
+  // Get initial location and optionally live-update (real-time)
   useEffect(() => {
-    if (typeof navigator !== "undefined" && navigator.geolocation && active) {
-      navigator.geolocation.getCurrentPosition(
-        (p) => setLocation({ lat: p.coords.latitude, lng: p.coords.longitude }),
-        () => {},
-        { enableHighAccuracy: true }
-      );
-    }
-    return () => stopRecording();
+    if (typeof navigator === "undefined" || !navigator.geolocation || !active) return;
+    const handlePosition = (p: GeolocationPosition) =>
+      setLocation({ lat: p.coords.latitude, lng: p.coords.longitude });
+    navigator.geolocation.getCurrentPosition(
+      handlePosition,
+      () => {},
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+    const watchId = navigator.geolocation.watchPosition(
+      handlePosition,
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 5000 }
+    );
+    return () => {
+      navigator.geolocation.clearWatch(watchId);
+      stopRecording();
+    };
   }, [active, stopRecording]);
 
   const startAudioRecording = useCallback(async () => {
@@ -114,7 +139,7 @@ function EmergencyContent() {
         <div>
           <h1 className="text-xl font-semibold text-slate-100">Emergency mode</h1>
           <p className="text-sm text-slate-400">
-            {active ? "Alert sent. Record evidence if safe." : "Record & share evidence."}
+            {active ? "Record evidence if safe." : "Record & share evidence."}
           </p>
         </div>
         {active && (
@@ -129,13 +154,46 @@ function EmergencyContent() {
       </header>
 
       <main className="px-4 max-w-md mx-auto">
-        {location && (
-          <div className="mt-4 flex items-center gap-2 p-3 rounded-xl bg-slate-800/60 text-slate-300 text-sm">
-            <MapPin className="w-4 h-4 text-safe-teal-light shrink-0" />
-            <span>
-              Location: {location.lat.toFixed(5)}, {location.lng.toFixed(5)}
-            </span>
+        {active && (
+          <div className="mt-4 flex items-center gap-3 p-4 rounded-xl bg-safe-teal/15 border border-safe-teal/40 text-slate-100">
+            <CheckCircle className="w-8 h-8 text-safe-teal-light shrink-0" />
+            <div>
+              <p className="font-semibold text-slate-100">Alert sent to your trusted contacts</p>
+              <p className="text-sm text-slate-300 mt-0.5">Your location was shared. You can record evidence below.</p>
+            </div>
           </div>
+        )}
+        {(location || sentLocation) && (
+          <>
+            {sentLocation && (
+              <div className="mt-4 flex items-center gap-2 p-3 rounded-xl bg-safe-coral/10 border border-safe-coral/30 text-slate-200 text-sm">
+                <MapPin className="w-4 h-4 text-safe-coral shrink-0" />
+                <span>
+                  <strong>Location sent with alert:</strong> {sentLocation.lat.toFixed(5)}, {sentLocation.lng.toFixed(5)}
+                </span>
+              </div>
+            )}
+            {location && (
+              <div className="mt-3 flex items-center gap-2 p-3 rounded-xl bg-slate-800/60 text-slate-300 text-sm">
+                <MapPin className="w-4 h-4 text-safe-teal-light shrink-0" />
+                <span>
+                  <strong>Live location now:</strong> {location.lat.toFixed(5)}, {location.lng.toFixed(5)}
+                </span>
+              </div>
+            )}
+            <div className="mt-3 p-4 rounded-xl bg-slate-800/60 border border-slate-700">
+              <a
+                href={`https://www.google.com/maps?q=${(location ?? sentLocation)!.lat},${(location ?? sentLocation)!.lng}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-safe-teal/20 text-safe-teal-light font-medium hover:bg-safe-teal/30 transition-colors"
+                >
+                  <MapPin className="w-5 h-5" />
+                  Open in Google Maps
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+              </div>
+          </>
         )}
 
         <div className="mt-6 grid grid-cols-2 gap-3">

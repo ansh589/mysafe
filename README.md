@@ -40,7 +40,22 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-### 3. Build for production
+### 3. Real-time location map (Google Maps)
+
+The **Emergency** page shows your live location on a map and updates it in real time. To enable it:
+
+1. Copy `.env.example` to `.env.local` and set your Google Maps API key:
+   ```bash
+   cp .env.example .env.local
+   # Edit .env.local: set NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=your_key
+   ```
+2. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials), create an API key and **enable "Maps JavaScript API"** for it.
+
+If the key is missing or invalid, the Emergency page still works; it just won’t show the map.
+
+If you see "Oops! Something went wrong" on the map: enable **billing** on your Google Cloud project, and add your HTTP referrers (e.g. `http://localhost:3000/*`) to the API key. You can still use **Open in Google Maps** below the map.
+
+### 4. Build for production
 
 ```bash
 npm run build
@@ -49,29 +64,60 @@ npm start
 
 ## Use as a mobile app
 
-### Option A: PWA (Progressive Web App) — recommended to start
+### Option A: PWA — run on your phone in a few minutes
 
-1. Run the app (e.g. `npm run dev` or deploy to a server).
-2. On your phone, open the app URL in **Chrome** or **Safari**.
-3. **Add to Home Screen**:
-   - **Chrome (Android):** Menu → “Add to Home screen” or “Install app”.
-   - **Safari (iOS):** Share → “Add to Home Screen”.
-4. Open the app from the home screen. It will run in standalone mode (no browser UI), with camera/mic/location when you grant permissions.
+**1. Start the app on your computer**
 
-**PWA manifest** is at `public/manifest.json`. For a proper icon on the home screen, add:
+```bash
+npm run dev
+```
 
-- `public/icon-192.png` (192×192)
-- `public/icon-512.png` (512×512)
+**2. Get a URL your phone can open**
 
-If these are missing, the browser may use a default icon.
+- **Same Wi‑Fi:** Find your computer’s IP (e.g. `hostname -I` on Linux/Mac or `ipconfig` on Windows). On your phone’s browser open: `http://YOUR_IP:3000` (e.g. `http://192.168.1.5:3000`).
+- **Any network (HTTPS):** Use a tunnel so the phone can reach your dev server:
+  ```bash
+  npx ngrok http 3000
+  ```
+  Open the `https://...ngrok.io` URL shown on your phone.
 
-### Option B: Native app later (Capacitor)
+**3. Add to Home Screen**
 
-To get a real iOS/Android app from this codebase:
+- **Android (Chrome):** Menu (⋮) → “Add to Home screen” or “Install app”.
+- **iOS (Safari):** Share → “Add to Home Screen”.
 
-1. Build the Next.js app: `npm run build`.
-2. Use **Capacitor** to wrap the built app in a native shell and add native APIs (background location, push, etc.).
-3. This repo stays one codebase; Capacitor is an extra step after the PWA works.
+**4. Open the icon** — the app runs in standalone (full-screen) mode. Allow camera, microphone, and location when prompted.
+
+**Icons (optional):** For a custom home-screen icon, add `public/icon-192.png` (192×192) and `public/icon-512.png` (512×512). The app works without them (browser uses a default).
+
+---
+
+### Option B: Native Android/iOS app (Capacitor)
+
+For a real app you can install from the Play Store / App Store (or sideload):
+
+1. **Export the Next.js app as static HTML** (or run a production server and point Capacitor at it). Capacitor works best with a built, deployable URL.
+
+2. **Install Capacitor and add a platform:**
+
+   ```bash
+   npm run build
+   npm install @capacitor/core @capacitor/cli @capacitor/android
+   npx cap init "SafeCircle" com.safecircle.app
+   npx cap add android
+   ```
+
+3. **Point Capacitor at your app.** For Next.js you typically either:
+   - **Option 2a:** Deploy the built app (e.g. Vercel) and set `server.url` in `capacitor.config.ts` to that URL, or  
+   - **Option 2b:** Use `next export` (if you use static export) and set `webDir` to the export folder.
+
+4. **Open in Android Studio and run on device/emulator:**
+
+   ```bash
+   npx cap open android
+   ```
+
+For **iOS**, install `@capacitor/ios`, run `npx cap add ios`, then `npx cap open ios` (Mac with Xcode required).
 
 ## Project structure
 
