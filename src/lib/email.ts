@@ -30,3 +30,20 @@ export async function sendEmergencyEmail(to: string, locationUrl: string): Promi
     return false;
   }
 }
+
+export async function sendEvidenceEmail(to: string, evidenceUrl: string, label: string): Promise<boolean> {
+  const transport = getTransporter();
+  if (!transport) return false;
+  try {
+    await transport.sendMail({
+      from: process.env.GMAIL_USER,
+      to,
+      subject: `SafeCircle – ${label}`,
+      text: `${label} from SafeCircle emergency.\n\nOpen: ${evidenceUrl}`,
+      html: `<p>${label} from SafeCircle emergency.</p><p><a href="${evidenceUrl}">Open recording</a></p>`,
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}

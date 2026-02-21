@@ -27,3 +27,25 @@ export async function sendTelegramSos(message: string): Promise<boolean> {
   }
   return ok;
 }
+
+export async function sendTelegramDocument(documentUrl: string, caption: string): Promise<boolean> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatIds = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatIds) return false;
+  const ids = chatIds.split(",").map((s) => s.trim()).filter(Boolean);
+  if (ids.length === 0) return false;
+  let ok = true;
+  for (const chatId of ids) {
+    try {
+      const res = await fetch(`${API_BASE}${token}/sendDocument`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: chatId, document: documentUrl, caption }),
+      });
+      if (!res.ok) ok = false;
+    } catch {
+      ok = false;
+    }
+  }
+  return ok;
+}

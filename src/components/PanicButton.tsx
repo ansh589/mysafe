@@ -56,10 +56,10 @@ export function PanicButton() {
       }}
       className={`
         w-36 h-36 rounded-full flex items-center justify-center select-none
-        bg-safe-coral text-white
-        shadow-[0_0_0_4px_rgba(244,63,94,0.15)] hover:shadow-[0_0_0_6px_rgba(244,63,94,0.25)]
+        bg-security-panic text-white border-2 border-security-panic-dim
+        shadow-[0_0_24px_rgba(220,38,38,0.4)]
         transition-all duration-200 active:scale-95
-        ${pressing ? "scale-95 opacity-90" : "hover:scale-[1.02]"}
+        ${pressing ? "scale-95 opacity-90" : "hover:brightness-110"}
       `}
       aria-label="Emergency — send alert to trusted contacts"
     >

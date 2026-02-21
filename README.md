@@ -87,6 +87,17 @@ When you tap the panic button, the app can **automatically email** your location
 
 When you trigger an alert, the SOS message is sent to that group automatically. All trusted contacts in the group get it.
 
+#### Settings & auto-record (voice → video → send)
+
+In **Settings** you can set:
+
+- **Emergency trigger word** — Stored for future voice activation (e.g. “Help”, “Bachao”). *Voice listening is not yet implemented; the word is saved for when you add it.*
+- **Stealth mode** — If on, the Emergency screen starts with a black overlay (tap to show). Good for discretion.
+- **Record voice on alert** — When on, after you tap panic the app **auto-records voice** for the duration you set (5–60 sec), uploads it, and **sends it to trusted contacts** (email + Telegram). No tap needed.
+- **Record video on alert** — When on, after voice finishes the app **auto-records video** for the duration you set, uploads it, and sends to contacts again.
+
+So you get **3 alerts**: (1) initial alert (email + Telegram + location), (2) voice recording sent to contacts, (3) video recording sent to contacts. Evidence is stored under `public/evidence/` and linked to the alert.
+
 #### Optional: WhatsApp to yourself (CallMeBot)
 
 [CallMeBot](https://www.callmebot.com/blog/free-api-whatsapp-messages/) can send a WhatsApp message **to your own number** when you panic, but the bot is often **full**. If you already have a key, set `CALLMEBOT_API_KEY` and `CALLMEBOT_PHONE` in `.env.local` (number with country code, digits only, e.g. `919876543210`).
