@@ -177,7 +177,8 @@ function EmergencyContent() {
           mediaRecorderRef.current = mr;
           const chunks: Blob[] = [];
           mr.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-          const voiceDone = new Promise<void>((resolve, _reject) => {
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Promise constructor requires (resolve, reject); only resolve is used
+          const voiceDone = new Promise<void>((resolve, reject) => {
             mr.onstop = async () => {
               try {
                 const blob = new Blob(chunks, { type: "audio/webm" });
