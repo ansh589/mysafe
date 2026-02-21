@@ -55,7 +55,43 @@ If the key is missing or invalid, the Emergency page still works; it just won’
 
 If you see "Oops! Something went wrong" on the map: enable **billing** on your Google Cloud project, and add your HTTP referrers (e.g. `http://localhost:3000/*`) to the API key. You can still use **Open in Google Maps** below the map.
 
-### 4. Build for production
+### 4. Auto-send location to trusted contacts (free, by email)
+
+When you tap the panic button, the app can **automatically email** your location to all trusted contacts who have an email address. This is **free** (Gmail).
+
+1. In `.env.local` add:
+   ```
+   GMAIL_USER=your_email@gmail.com
+   GMAIL_APP_PASSWORD=your_16_char_app_password
+   ```
+2. Enable **2-Step Verification** on your Google account, then create an **App Password**: [Google App Passwords](https://myaccount.google.com/apppasswords).
+3. In **Trusted contacts**, add contacts and fill in their **email** (not just phone). When you trigger an alert, each contact with an email receives an email with your location link.
+
+**Note:** Automatic notification to contacts: use **email** (above). For WhatsApp/SMS: use the **WhatsApp** and **SMS** buttons on the Emergency page (1 tap Send; no API). The app also has **manual** “Send to [Name] on WhatsApp” buttons that open WhatsApp with the message pre-filled; you tap Send once there. For **automatic** notification, use email (above).
+
+**Recommended SOS flow (no API, 100% free):** After panic, the Emergency page gives you: **WhatsApp Click-to-Chat** (1 tap Send per contact), **Share SOS** (device share sheet), **SMS** (works offline; charges may apply), and **Copy message**. Email (above) is still auto-sent. So: email (auto) + WhatsApp/SMS/Share (1–2 taps) ensures SOS always goes out.
+
+#### Optional: Telegram — auto-send to all trusted contacts (free)
+
+**This is the only way to truly auto-send to multiple people.** Create a Telegram group, add your trusted contacts to it, create a bot via [@BotFather](https://t.me/BotFather), add the bot to the group, and get the group chat ID. When you tap panic, the app sends one message to that group — everyone in the group gets it automatically, no tap needed.
+
+1. Create a Telegram bot: message @BotFather, send `/newbot`, follow the steps. Copy the **bot token**.
+2. Create a **group**, add your trusted contacts, add the bot to the group.
+3. Get the **group chat ID** (e.g. use [@userinfobot](https://t.me/userinfobot) in the group, or send a message and open `https://api.telegram.org/bot<TOKEN>/getUpdates` to see `chat.id`; for groups it’s negative, e.g. `-1001234567890`).
+4. In `.env.local` add:
+   ```
+   TELEGRAM_BOT_TOKEN=your_bot_token
+   TELEGRAM_CHAT_ID=-1001234567890
+   ```
+   For multiple groups/chats use comma-separated IDs: `TELEGRAM_CHAT_ID=-100111,-100222`.
+
+When you trigger an alert, the SOS message is sent to that group automatically. All trusted contacts in the group get it.
+
+#### Optional: WhatsApp to yourself (CallMeBot)
+
+[CallMeBot](https://www.callmebot.com/blog/free-api-whatsapp-messages/) can send a WhatsApp message **to your own number** when you panic, but the bot is often **full**. If you already have a key, set `CALLMEBOT_API_KEY` and `CALLMEBOT_PHONE` in `.env.local` (number with country code, digits only, e.g. `919876543210`).
+
+### 5. Build for production
 
 ```bash
 npm run build

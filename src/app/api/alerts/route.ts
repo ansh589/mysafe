@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { sendEmergencyEmail } from "@/lib/email";
+import { sendWhatsAppToSelf } from "@/lib/callmebot";
+import { sendTelegramSos } from "@/lib/telegram";
 
 export async function GET() {
   try {
@@ -24,6 +27,25 @@ export async function POST(request: Request) {
         address: address ?? null,
       },
     });
+
+    // Auto-send: email to trusted contacts (Gmail) + WhatsApp to yourself (CallMeBot free API)
+    const locationUrl =
+      alert.lat != null && alert.lng != null
+        ? `https://www.google.com/maps?q=${alert.lat},${alert.lng}`
+        : "Location not available";
+    const emergencyMessage = `Emergency! SafeCircle alert. Location: ${locationUrl}`;
+
+    const contacts = await prisma.contact.findMany();
+    const withEmail = contacts.filter(
+      (c: { email: string | null }) => c.email != null && c.email.trim().length > 0
+    );
+    for (const c of withEmail) {
+      if (c.email) void sendEmergencyEmail(c.email.trim(), locationUrl);
+    }
+
+    void sendWhatsAppToSelf(emergencyMessage);
+    void sendTelegramSos(emergencyMessage);
+
     return NextResponse.json(alert);
   } catch {
     return NextResponse.json({ error: "Failed to create alert" }, { status: 500 });

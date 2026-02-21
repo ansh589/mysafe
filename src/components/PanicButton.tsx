@@ -55,15 +55,15 @@ export function PanicButton() {
         handlePress();
       }}
       className={`
-        w-32 h-32 rounded-full flex items-center justify-center
-        bg-safe-coral text-white shadow-lg shadow-safe-coral/40
-        transition-all duration-200 tap-highlight-none
-        ${pressing ? "scale-95 opacity-90" : "hover:scale-105 active:scale-95"}
-        animate-pulse-slow
+        w-36 h-36 rounded-full flex items-center justify-center select-none
+        bg-safe-coral text-white
+        shadow-[0_0_0_4px_rgba(244,63,94,0.15)] hover:shadow-[0_0_0_6px_rgba(244,63,94,0.25)]
+        transition-all duration-200 active:scale-95
+        ${pressing ? "scale-95 opacity-90" : "hover:scale-[1.02]"}
       `}
       aria-label="Emergency — send alert to trusted contacts"
     >
-      <AlertTriangle className="w-14 h-14" strokeWidth={2.5} />
+      <AlertTriangle className="w-16 h-16" strokeWidth={2.2} />
     </button>
   );
 }
