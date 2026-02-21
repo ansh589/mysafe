@@ -44,7 +44,13 @@ export async function POST(request: Request) {
     }
 
     void sendWhatsAppToSelf(emergencyMessage);
-    void sendTelegramSos(emergencyMessage);
+
+    const telegramSent = await sendTelegramSos(emergencyMessage);
+    if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
+      console.log("[SafeCircle] Telegram:", telegramSent ? "sent" : "failed");
+    } else {
+      console.log("[SafeCircle] Telegram: skipped (TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not set)");
+    }
 
     return NextResponse.json(alert);
   } catch {
