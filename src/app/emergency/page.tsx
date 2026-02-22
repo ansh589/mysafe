@@ -26,7 +26,6 @@ function EmergencyContent() {
   const [autoCountdown, setAutoCountdown] = useState(0);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const whatsAppAutoOpenedRef = useRef(false);
   const autoRecordStartedRef = useRef(false);
   const latestAlertIdRef = useRef<string | null>(null);
   latestAlertIdRef.current = latestAlertId;
@@ -329,15 +328,8 @@ function EmergencyContent() {
   const primaryContact = contactsWithPhone[0];
   const otherContacts = contactsWithPhone.slice(1);
 
-  // Auto-open WhatsApp for primary contact once when emergency page loads (user just taps Send once)
-  useEffect(() => {
-    if (!active || whatsAppAutoOpenedRef.current || !primaryContact || !coords) return;
-    whatsAppAutoOpenedRef.current = true;
-    const msg = `🚨 SOS! I need help. My location: https://www.google.com/maps?q=${coords.lat},${coords.lng}`;
-    const url = `https://wa.me/${phoneDigits(primaryContact.phone)}?text=${encodeURIComponent(msg)}`;
-    const timeoutId = setTimeout(() => window.open(url, "_blank", "noopener"), 1500);
-    return () => clearTimeout(timeoutId);
-  }, [active, primaryContact, coords]);
+  // WhatsApp: user taps the green button to open WhatsApp with pre-filled message (including location).
+  // No auto-open so the link is not blocked and location is always in the message when they tap.
 
   const openWhatsAppAll = useCallback(() => {
     contactsWithPhone.forEach((c, i) => {
@@ -391,20 +383,24 @@ function EmergencyContent() {
           </div>
         )}
 
-        {coords && (
-          <div className="mt-4 p-4 rounded-xl bg-security-card border border-security-border">
-            <p className="text-sm text-security-muted mb-2">Your location</p>
-            <a
-              href={mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-security-surface border border-security-border text-security-muted-light font-medium text-sm hover:bg-security-border transition-colors"
-            >
-              <MapPin className="w-4 h-4 text-security-accent-light" />
-              Open in Google Maps
-            </a>
-          </div>
-        )}
+        <div className="mt-4 p-4 rounded-xl bg-security-card border border-security-border">
+          <p className="text-sm text-security-muted mb-2">Your location</p>
+          {coords ? (
+            <>
+              <a
+                href={mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-security-surface border border-security-border text-security-muted-light font-medium text-sm hover:bg-security-border transition-colors"
+              >
+                <MapPin className="w-4 h-4 text-security-accent-light" />
+                Open in Google Maps
+              </a>
+            </>
+          ) : (
+            <p className="text-sm text-security-muted">Location not shared. Allow location when you trigger the alert, then try again.</p>
+          )}
+        </div>
 
         {contactsWithPhone.length > 0 && (
           <div className="mt-4">

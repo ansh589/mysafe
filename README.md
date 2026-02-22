@@ -1,6 +1,12 @@
 # SafeCircle
 
-Women’s safety app: one-tap emergency alert with location, trusted contacts, and optional Telegram/email.
+Women’s safety app: one-tap emergency alert with location, trusted contacts, optional Telegram/email, and **community volunteer response** (notify nearby volunteers when SOS is triggered).
+
+---
+
+## Community volunteers
+
+When a user triggers SOS, the app can notify nearby verified volunteers (if enabled in Settings). Volunteers register at **/volunteer**, turn “on duty” and share location; they receive pending alerts and can Accept or Reject. Only the closest 3–5 volunteers within a set radius (km) are notified. Volunteers with a Telegram Chat ID get push-style messages.
 
 ---
 

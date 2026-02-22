@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { sendEmergencyEmail } from "@/lib/email";
 import { sendWhatsAppToSelf } from "@/lib/callmebot";
 import { sendTelegramSos } from "@/lib/telegram";
+import { notifyVolunteersForAlert } from "@/lib/volunteers";
 
 export async function GET() {
   try {
@@ -50,6 +51,16 @@ export async function POST(request: Request) {
       console.log("[SafeCircle] Telegram:", telegramSent ? "sent" : "failed");
     } else {
       console.log("[SafeCircle] Telegram: skipped (TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not set)");
+    }
+
+    // Community volunteers: notify nearby volunteers if enabled
+    const settings = await prisma.setting.findMany({ where: { key: { in: ["communityVolunteersEnabled", "volunteerNotifyRadiusKm", "volunteerMaxNotify"] } } });
+    const settingsMap = Object.fromEntries(settings.map((s) => [s.key, s.value]));
+    if (settingsMap.communityVolunteersEnabled === "true" && alert.lat != null && alert.lng != null) {
+      const radiusKm = Math.min(50, Math.max(1, parseInt(settingsMap.volunteerNotifyRadiusKm || "3", 10) || 3));
+      const maxVolunteers = Math.min(5, Math.max(1, parseInt(settingsMap.volunteerMaxNotify || "3", 10) || 3));
+      const { notified } = await notifyVolunteersForAlert(alert.id, alert.lat, alert.lng, alert.address ?? null, { radiusKm, maxVolunteers });
+      if (notified > 0) console.log("[SafeCircle] Community volunteers: notified", notified);
     }
 
     return NextResponse.json(alert);

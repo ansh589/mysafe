@@ -6,6 +6,22 @@
  */
 const API_BASE = "https://api.telegram.org/bot";
 
+/** Send a message to a single chat (e.g. volunteer Telegram). */
+export async function sendTelegramToChat(chatId: string, message: string): Promise<boolean> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) return false;
+  try {
+    const res = await fetch(`${API_BASE}${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text: message, disable_web_page_preview: false }),
+    });
+    return res.ok && (await res.json()).ok;
+  } catch {
+    return false;
+  }
+}
+
 export async function sendTelegramSos(message: string): Promise<boolean> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatIds = process.env.TELEGRAM_CHAT_ID;

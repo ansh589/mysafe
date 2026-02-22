@@ -1,13 +1,16 @@
-import { PrismaClient } from ".prisma/client";
+import path from "path";
+import { PrismaClient } from "@prisma/client";
 
-// Ensure Prisma can find DATABASE_URL (Next.js loads .env.local/.env, but Prisma may run before or on different env)
+// Ensure Prisma can find DATABASE_URL; use absolute path so DB opens reliably (fixes "Unable to open database file")
 if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = "file:./prisma/dev.db";
+  const dbDir = path.join(process.cwd(), "prisma");
+  const dbPath = path.join(dbDir, "dev.db");
+  process.env.DATABASE_URL = `file:${dbPath}`;
 }
 
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
 
-export const prisma =
+export const prisma: PrismaClient =
   globalForPrisma.prisma ??
   new PrismaClient({ log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"] });
 

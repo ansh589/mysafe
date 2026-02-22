@@ -41,3 +41,44 @@ model Setting {
   key   String @unique
   value String
 }
+
+// Community Volunteer Emergency Response
+model Volunteer {
+  id               String   @id @default(cuid())
+  name             String   // first name only for privacy
+  phone            String   @unique
+  email            String?
+  telegramChatId    String?  // optional legacy
+  lastLat          Float?
+  lastLng          Float?
+  lastSeenAt       DateTime?
+  isAvailable      Boolean  @default(true)
+  isVerified       Boolean  @default(false)
+  ratingSum        Int      @default(0)
+  ratingCount      Int      @default(0)
+  createdAt        DateTime @default(now())
+  alerts           VolunteerAlert[]
+  pushSubscriptions VolunteerPushSubscription[]
+}
+
+// Web Push subscription for in-app notifications (vibration, high-priority)
+model VolunteerPushSubscription {
+  id          String   @id @default(cuid())
+  volunteerId String
+  endpoint    String   @unique // push service URL
+  p256dh      String   // client public key
+  auth        String   // auth secret
+  createdAt   DateTime @default(now())
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+}
+
+model VolunteerAlert {
+  id          String   @id @default(cuid())
+  alertId     String
+  volunteerId String
+  status      String   // "pending" | "accepted" | "rejected"
+  respondedAt DateTime?
+  createdAt   DateTime @default(now())
+  volunteer   Volunteer @relation(fields: [volunteerId], references: [id], onDelete: Cascade)
+  @@unique([alertId, volunteerId])
+}

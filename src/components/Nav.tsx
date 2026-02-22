@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Shield, Users, Settings, History } from "lucide-react";
+import { Shield, Users, Settings, History, Heart } from "lucide-react";
 
 const navItems = [
   { href: "/", label: "Home", icon: Shield },
   { href: "/contacts", label: "Contacts", icon: Users },
+  { href: "/volunteer", label: "Volunteer", icon: Heart },
   { href: "/settings", label: "Settings", icon: Settings },
   { href: "/alerts", label: "Alerts", icon: History },
 ];
